@@ -1,6 +1,6 @@
 use super::{
     prepare::DlssRenderContext, Dlss, DlssRayReconstructionFeature, DlssSuperResolutionFeature,
-    ViewDlssRayReconstructionTextures,
+    ViewDlssRayReconstructionResponsivityMask, ViewDlssRayReconstructionTextures,
 };
 use bevy_camera::MainPassResolutionOverride;
 use bevy_core_pipeline::prepass::ViewPrepassTextures;
@@ -77,6 +77,7 @@ pub fn dlss_ray_reconstruction(
         &ViewTarget,
         &ViewPrepassTextures,
         &ViewDlssRayReconstructionTextures,
+        Option<&ViewDlssRayReconstructionResponsivityMask>,
     )>,
     adapter: Res<RenderAdapter>,
     mut ctx: RenderContext,
@@ -89,6 +90,7 @@ pub fn dlss_ray_reconstruction(
         view_target,
         prepass_textures,
         ray_reconstruction_textures,
+        responsivity_mask,
     ) = view.into_inner();
 
     let Some(prepass_motion_vectors_texture) = &prepass_textures.motion_vectors else {
@@ -115,7 +117,7 @@ pub fn dlss_ray_reconstruction(
         color_before_transparency: None,
         screen_space_subsurface_scattering_guide: None, // TODO
         depth_of_field_guide: None,
-        responsivity_mask: None,
+        responsivity_mask: responsivity_mask.map(|mask| &*mask.0.default_view),
         alpha: None,
         dlss_output_alpha: None,
         dlss_output: view_target.destination,

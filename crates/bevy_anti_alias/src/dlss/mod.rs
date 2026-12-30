@@ -350,9 +350,26 @@ impl DlssFeature for DlssRayReconstructionFeature {
     }
 
     fn remove_view_components(entity_commands: &mut EntityCommands) {
-        entity_commands.remove::<ViewDlssRayReconstructionTextures>();
+        entity_commands.remove::<(
+            ViewDlssRayReconstructionTextures,
+            ViewDlssRayReconstructionResponsivityMask,
+        )>();
     }
 }
+
+/// Optional responsivity mask for [`DlssRayReconstructionFeature`].
+///
+/// Only compatible with DLSS-RR Preset F.
+///
+/// Must be inserted on the render world view entity before [`Core3dSystems::EarlyPostProcess`].
+/// Requires an `R16Float` or `R8Snorm` texture at the DLSS input resolution
+/// with `TextureUsages::TEXTURE_BINDING`.
+///
+/// Values typically range from `-1` to `1`. Positive values increase responsiveness.
+/// Negative values decrease responsiveness, which can reduce flickering but
+/// also increase ghosting. Zero has no effect.
+#[derive(Component)]
+pub struct ViewDlssRayReconstructionResponsivityMask(pub CachedTexture);
 
 /// Additional textures needed as inputs for [`DlssRayReconstructionFeature`].
 #[derive(Component)]
